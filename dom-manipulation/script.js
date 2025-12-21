@@ -1,4 +1,7 @@
-
+// ============================================================================
+// DYNAMIC QUOTE GENERATOR - Complete Implementation
+// Tasks 1-4: DOM Manipulation, Web Storage, Filtering, and Server Sync
+// ============================================================================
 
 // Initial quotes array with sample data
 let quotes = [
@@ -21,6 +24,9 @@ const SERVER_CONFIG = {
 
 let syncInterval;
 
+// ============================================================================
+// TASK 1: Basic DOM Manipulation and Quote Display
+// ============================================================================
 
 /**
  * Display a random quote from the current filtered set
@@ -52,6 +58,28 @@ function showRandomQuote() {
   
   // Save last viewed quote to session storage
   sessionStorage.setItem('lastViewedQuote', JSON.stringify(randomQuote));
+}
+
+/**
+ * Create the add quote form dynamically (TASK 1 requirement)
+ */
+function createAddQuoteForm() {
+  const formContainer = document.createElement('div');
+  formContainer.className = 'add-quote-form';
+  formContainer.innerHTML = `
+    <h2 style="margin-bottom: 15px; color: #667eea;">Add New Quote</h2>
+    <div class="form-group">
+      <label for="newQuoteText">Quote Text:</label>
+      <input id="newQuoteText" type="text" placeholder="Enter a new quote" />
+    </div>
+    <div class="form-group">
+      <label for="newQuoteCategory">Category:</label>
+      <input id="newQuoteCategory" type="text" placeholder="Enter quote category" />
+    </div>
+    <button onclick="addQuote()">Add Quote</button>
+  `;
+  
+  return formContainer;
 }
 
 /**
@@ -95,6 +123,9 @@ function addQuote() {
     <p class="quote-text">"${newQuote.text}"</p>
     <p class="quote-category">— ${newQuote.category}</p>
   `;
+  
+  // Post the new quote to server (simulated)
+  postQuoteToServer(newQuote);
 }
 
 // ============================================================================
@@ -239,13 +270,48 @@ function restoreLastFilter() {
 // ============================================================================
 
 /**
+ * Post a new quote to the server (simulated)
+ */
+async function postQuoteToServer(quote) {
+  try {
+    const response = await fetch(SERVER_CONFIG.API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        title: quote.text,
+        body: quote.category,
+        userId: 1
+      })
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to post quote to server');
+    }
+    
+    const data = await response.json();
+    console.log('Quote posted to server:', data);
+    
+  } catch (error) {
+    console.error('Error posting quote to server:', error);
+  }
+}
+
+/**
  * Fetch quotes from server (simulated)
  */
 async function fetchQuotesFromServer() {
   try {
     updateSyncStatus('Syncing with server...', 'syncing');
     
-    const response = await fetch(SERVER_CONFIG.API_URL);
+    const response = await fetch(SERVER_CONFIG.API_URL, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json"
+      }
+    });
+    
     if (!response.ok) {
       throw new Error('Server request failed');
     }
