@@ -372,6 +372,7 @@ function syncQuotesWithServer(serverQuotes) {
   if (conflictsResolved > 0 || newQuotesAdded > 0) {
     const message = `Sync complete: ${newQuotesAdded} new quotes, ${conflictsResolved} conflicts resolved`;
     showNotification(message, 'success');
+    alert('Quotes synced with server!');
   }
 }
 
